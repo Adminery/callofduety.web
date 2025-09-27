@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Call of Duty Zombies Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.20.15/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+  <style type="text/css">@font-face {font-family:Orbitron;font-style:normal;font-weight:700;src:url(/cf-fonts/v/orbitron/5.0.18/latin/wght/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}</style>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 100%);
+      font-family: 'Orbitron', sans-serif;
+      color: #ffffff;
+    }
+    #particles-js, #fog-particles, #blood-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    #blood-particles { z-index: 0; }
+    .login-container {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .video-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.3;
+      z-index: -2;
+      animation: pulse 15s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.3; }
+      50% { opacity: 0.45; }
+      100% { opacity: 0.3; }
+    }
+    .glow {
+      text-shadow: 0 0 15px #ff0000, 0 0 30px #ff4500;
+    }
+    .glitch {
+      animation: glitch 0.8s linear infinite;
+    }
+    @keyframes glitch {
+      2%, 64% { transform: translate(2px, 0); }
+      4%, 60% { transform: translate(-2px, 0); }
+      62% { transform: translate(0, 0); }
+    }
+    .input-glow {
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff0000;
+      border-radius: 10px;
+      padding: 10px 35px 10px 10px;
+      color: #fff;
+      width: 100%;
+      max-width: 300px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .input-glow:focus {
+      outline: none;
+      box-shadow: 0 0 20px #ff0000, 0 0 40px #ff4500;
+      border-color: #ff4500;
+    }
+    .input-glow:hover::after {
+      content: '🩸';
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2rem;
+      color: #ff0000;
+      animation: fadeOut 1s forwards;
+    }
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .input-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ff0000;
+      font-size: 1.2rem;
+    }
+    .btn-glow {
+      background: linear-gradient(45deg, #ff0000, #ff4500);
+      border: none;
+      padding: 12px 35px;
+      border-radius: 25px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-glow:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #ff0000, 0 0 50px #ff4500;
+    }
+    .btn-glow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: 0.5s;
+    }
+    .btn-glow:hover::after {
+      left: 100%;
+    }
+    .typing-text {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 3px solid #ff0000;
+    }
+    .language-switch {
+      position: absolute;
+      bottom: 20px;
+      display: flex;
+      gap: 1rem;
+    }
+    .language-switch button {
+      background: none;
+      border: none;
+      color: #ff0000;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .language-switch button:hover {
+      text-shadow: 0 0 10px #ff0000;
+    }
+    #loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(to right, #ff0000, #ff4500);
+      z-index: 10;
+    }
+    .mini-map {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 150px;
+      height: 100px;
+      background: rgba(0, 0, 0, 0.7);
+      border: 2px solid #ff0000;
+      border-radius: 10px;
+      transition: transform 0.3s ease;
+    }
+    .mini-map:hover {
+      transform: scale(1.2);
+    }
+    .news-ticker {
+      position: absolute;
+      bottom: 50px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 5px 0;
+      overflow: hidden;
+    }
+    .news-ticker p {
+      white-space: nowrap;
+      animation: scroll 20s linear infinite;
+    }
+    @keyframes scroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .perk-icon {
+      position: absolute;
+      color: #ff4500;
+      font-size: 2rem;
+      opacity: 0.7;
+      animation: pulsePerk 3s infinite;
+    }
+    @keyframes pulsePerk {
+      0% { opacity: 0.7; }
+      50% { opacity: 0.3; }
+      100% { opacity: 0.7; }
+    }
+    .bullet-tracer {
+      position: absolute;
+      width: 20px;
+      height: 2px;
+      background: #ff0000;
+      opacity: 0;
+      z-index: 1;
+    }
+    .hellhound {
+      position: absolute;
+      font-size: 2.5rem;
+      color: #ff4500;
+      opacity: 0;
+    }
+    .logo {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3rem;
+      color: #ff0000;
+      text-shadow: 0 0 20px #ff0000;
+      animation: pulseLogo 2s infinite;
+    }
+    @keyframes pulseLogo {
+      0% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.15); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+    .operator-carousel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    .operator {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #ff0000;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .operator:hover {
+      transform: scale(1.2);
+    }
+    .operator.selected {
+      border-color: #ff4500;
+      box-shadow: 0 0 15px #ff4500;
+    }
+    .hud {
+      position: absolute;
+      bottom: 100px;
+      right: 20px;
+      color: #ff0000;
+      font-size: 0.9rem;
+      text-shadow: 0 0 10px #ff0000;
+    }
+    .powerup-bar {
+      width: 100px;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid #ff0000;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .powerup-progress {
+      height: 100%;
+      background: #ff4500;
+      width: 0;
+      transition: width 5s linear;
+    }
+    .zombie {
+      position: absolute;
+      font-size: 3rem;
+      color: #ff0000;
+      opacity: 0;
+    }
+    #weapon-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.5;
+    }
+    .comment-section {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 600px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff0000;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #ff0000;
+      z-index: 10;
+      overflow-y: auto;
+      height: 300px;
+    }
+    .comment-input {
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff0000;
+      border-radius: 10px;
+      padding: 10px;
+      color: #fff;
+      width: 100%;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+    .comment-input:focus {
+      outline: none;
+      box-shadow: 0 0 20px #ff4500;
+      border-color: #ff4500;
+    }
+    .comment-btn {
+      background: linear-gradient(45deg, #ff0000, #ff4500);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .comment-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #ff0000;
+    }
+    .comment-list {
+      margin-top: 20px;
+    }
+    .comment {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      position: relative;
+      animation: glitch 0.8s linear infinite;
+    }
+    .comment::before {
+      content: '🧟';
+      position: absolute;
+      left: -30px;
+      top: 10px;
+      font-size: 1.5rem;
+    }
+    .perk-select {
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #ff0000;
+      color: #fff;
+      padding: 5px;
+      border-radius: 5px;
+    }
+    .leaderboard {
+      position: absolute;
+      top: 150px;
+      right: 20px;
+      width: 200px;
+      background: rgba(0, 0, 0, 0.7);
+      border: 2px solid #ff0000;
+      border-radius: 10px;
+      padding: 10px;
+      color: #ff0000;
+      text-shadow: 0 0 10px #ff0000;
+    }
+    .leaderboard h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .mystery-box {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c') no-repeat center;
+      background-size: cover;
+      width: 100px;
+      height: 100px;
+      border: 2px solid #ff4500;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .mystery-box:hover {
+      transform: translateX(-50%) scale(1.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="particles-js"></div>
+  <div id="fog-particles"></div>
+  <div id="blood-particles"></div>
+  <div id="loading-bar" style="width: 0"></div>
+  <canvas id="weapon-canvas"></canvas>
+  <div id="root"></div>
+  <script type="text/babel">
+    function LoginPage() {
+      const [language, setLanguage] = React.useState('fa');
+      const [username, setUsername] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      const [timer, setTimer] = React.useState(null);
+      const [selectedOperator, setSelectedOperator] = React.useState(0);
+      const [powerupProgress, setPowerupProgress] = React.useState(0);
+      const [comments, setComments] = React.useState(JSON.parse(localStorage.getItem('zombieComments')) || []);
+      const [commentName, setCommentName] = React.useState('');
+      const [commentText, setCommentText] = React.useState('');
+      const [commentPerk, setCommentPerk] = React.useState('jugg');
+      const [showComments, setShowComments] = React.useState(false);
+
+      const texts = {
+        fa: {
+          title: 'ورود به عملیات کالاف',
+          username: 'نام کاربری',
+          password: 'رمز عبور',
+          button: 'ورود به میدان',
+          signup: 'اکانت نداری؟ ثبت‌نام کن',
+          alert: 'ورود با موفقیت انجام شد!',
+          timer: 'ماموریت در {time} ثانیه آغاز می‌شود!',
+          error: 'لطفا نام کاربری و رمز عبور را وارد کنید.',
+          ticker: 'آپدیت جدید: Black Ops 6 منتشر شد! | Warzone Season 2 در راه است! | چالش زامبی جدید! | Warning: Hellhounds Incoming! | Mystery Box جابه‌جا شد! | Perk-a-Cola جدید!'
+        },
+        en: {
+          title: 'Enter Call of Duty Outbreak',
+          username: 'Username',
+          password: 'Password',
+          button: 'Enter the Battlefield',
+          signup: 'No account? Sign Up',
+          alert: 'Deployed Successfully!',
+          timer: 'Mission starts in {time} seconds!',
+          error: 'Please enter username and password.',
+          ticker: 'Update: Black Ops 6 Released! | Warzone Season 2 Coming Soon! | New Zombies Challenge! | Warning: Hellhounds Incoming! | Mystery Box Relocated! | New Perk-a-Cola!'
+        }
+      };
+      const t = texts[language];
+
+      const operators = [
+        'https://images.unsplash.com/photo-1611601322175-ef8ec8c85f01', // Nikolai-like
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c', // Takeo-like
+        'https://images.unsplash.com/photo-1599447392439-5e7f3e709837'  // Dempsey-like
+      ];
+
+      // Leaderboard calculation
+      const leaderboard = comments.reduce((acc, comment) => {
+        acc[comment.name] = (acc[comment.name] || 0) + 50; // 50 points per comment
+        return acc;
+      }, {});
+      const sortedLeaderboard = Object.entries(leaderboard)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+      React.useEffect(() => {
+        // Background particles
+        particlesJS('particles-js', {
+          particles: {
+            number: { value: 60, density: { enable: true, value_area: 800 } },
+            color: { value: '#ff0000' },
+            shape: { type: 'circle' },
+            opacity: { value: 0.6, random: true },
+            size: { value: 4, random: true },
+            line_linked: { enable: true, distance: 150, color: '#ff4500', opacity: 0.4, width: 1 },
+            move: { enable: true, speed: 2, direction: 'none', random: false }
+          },
+          interactivity: {
+            detect_on: 'canvas',
+            events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' } },
+            modes: { repulse: { distance: 100 }, push: { particles_nb: 5 } }
+          }
+        });
+
+        // Fog particles
+        particlesJS('fog-particles', {
+          particles: {
+            number: { value: 60, density: { enable: true, value_area: 800 } },
+            color: { value: '#666666' },
+            shape: { type: 'circle' },
+            opacity: { value: 0.7, random: true },
+            size: { value: 30, random: true },
+            move: { enable: true, speed: 1.2, direction: 'top', random: false }
+          }
+        });
+
+        // Blood particles on login
+        particlesJS('blood-particles', {
+          particles: {
+            number: { value: 0 },
+            color: { value: '#ff0000' },
+            shape: { type: 'circle' },
+            opacity: { value: 0.8, random: true },
+            size: { value: 8, random: true },
+            move: { enable: true, speed: 20, direction: 'none', random: true, out_mode: 'out' }
+          }
+        });
+
+        // 3D Weapon
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('weapon-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        const geometry = new THREE.BoxGeometry(1, 0.2, 3); // Simple gun shape
+        const material = new THREE.MeshPhongMaterial({ color: 0x666666, specular: 0x555555, shininess: 30 });
+        const gun = new THREE.Mesh(geometry, material);
+        scene.add(gun);
+        const light = new THREE.PointLight(0xffffff, 1, 100);
+        light.position.set(10, 10, 10);
+        scene.add(light);
+        camera.position.z = 5;
+        const animateGun = () => {
+          requestAnimationFrame(animateGun);
+          gun.rotation.y += 0.02;
+          renderer.render(scene, camera);
+        };
+        animateGun();
+        const onMouseMove = (event) => {
+          const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+          gsap.to(gun.scale, { x: 1 + mouseX * 0.5, y: 1 + mouseX * 0.5, z: 1 + mouseX * 0.5, duration: 0.5 });
+        };
+        window.addEventListener('mousemove', onMouseMove);
+
+        // Loading bar animation
+        gsap.to("#loading-bar", { 
+          width: '100%', 
+          duration: 2, 
+          ease: "power2.out",
+          onComplete: () => gsap.to("#loading-bar", { opacity: 0, duration: 0.5 })
+        });
+
+        // GSAP animations
+        gsap.from(".login-title", {
+          opacity: 0,
+          width: 0,
+          duration: 2,
+          ease: "power2.out",
+          onComplete: () => {
+            gsap.to(".login-title", { borderRightColor: 'transparent', duration: 0.5, repeat: -1, yoyo: true });
+          }
+        });
+        gsap.from(".login-input-container", { opacity: 0, x: -100, duration: 1, delay: 0.5, stagger: 0.3 });
+        gsap.from(".login-btn", { opacity: 0, scale: 0.5, duration: 1, delay: 1.5, ease: "elastic.out(1, 0.3)" });
+        gsap.from(".mini-map", { opacity: 0, y: 50, duration: 1, delay: 2 });
+        gsap.from(".news-ticker", { opacity: 0, y: 50, duration: 1, delay: 2.5 });
+        gsap.from(".perk-icon", { opacity: 0, scale: 0, duration: 1, delay: 3, stagger: 0.2 });
+        gsap.from(".logo", { opacity: 0, y: -50, duration: 1, delay: 1 });
+        gsap.from(".operator-carousel", { opacity: 0, x: -50, duration: 1, delay: 2.5 });
+        gsap.from(".hud", { opacity: 0, y: 50, duration: 1, delay: 3 });
+        gsap.from(".comment-section", { opacity: 0, y: 50, duration: 1, delay: 3.5 });
+        gsap.from(".leaderboard", { opacity: 0, y: 50, duration: 1, delay: 4 });
+
+        // Bullet tracer animation
+        const createTracer = () => {
+          const tracer = document.createElement('div');
+          tracer.className = 'bullet-tracer';
+          document.body.appendChild(tracer);
+          const colors = ['#ff0000', '#00ff00', '#ff4500'];
+          gsap.set(tracer, { 
+            x: Math.random() * window.innerWidth, 
+            y: Math.random() * window.innerHeight,
+            background: colors[Math.floor(Math.random() * colors.length)]
+          });
+          gsap.to(tracer, {
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            opacity: 1,
+            duration: 0.3,
+            ease: "none",
+            onComplete: () => {
+              gsap.to(tracer, { opacity: 0, duration: 0.5, onComplete: () => tracer.remove() });
+            }
+          });
+        };
+        setInterval(createTracer, 800);
+
+        // Zombie animation
+        const createZombie = () => {
+          const zombie = document.createElement('div');
+          zombie.className = 'zombie';
+          zombie.innerHTML = '🧟';
+          document.body.appendChild(zombie);
+          const side = Math.random() < 0.5 ? 'left' : 'right';
+          gsap.set(zombie, { 
+            [side]: 0, 
+            top: Math.random() * window.innerHeight,
+            opacity: 1
+          });
+          gsap.to(zombie, {
+            [side]: side === 'left' ? 100 : -100,
+            opacity: 0,
+            duration: 2,
+            ease: "power1.out",
+            onComplete: () => zombie.remove()
+          });
+          zombieSound.stop();
+          zombieSound.play();
+        };
+        setInterval(createZombie, 2500);
+
+        // Hellhound animation
+        const createHellhound = () => {
+          const hellhound = document.createElement('div');
+          hellhound.className = 'hellhound';
+          hellhound.innerHTML = '🐺';
+          document.body.appendChild(hellhound);
+          gsap.set(hellhound, { 
+            bottom: 0, 
+            left: Math.random() * window.innerWidth,
+            opacity: 1
+          });
+          gsap.to(hellhound, {
+            bottom: 100,
+            opacity: 0,
+            duration: 1.5,
+            ease: "power1.out",
+            onComplete: () => hellhound.remove()
+          });
+          hellhoundSound.stop();
+          hellhoundSound.play();
+        };
+        setInterval(createHellhound, 5000);
+
+        // Powerup progress
+        gsap.to(".powerup-progress", {
+          width: '100%',
+          duration: 5,
+          repeat: -1,
+          ease: "none",
+          onRepeat: () => setPowerupProgress((prev) => (prev + 20) % 100)
+        });
+
+        // Save comments to LocalStorage
+        localStorage.setItem('zombieComments', JSON.stringify(comments));
+
+        // Cleanup
+        return () => {
+          bgMusic.stop();
+          bgMusic.unload();
+          clickSound.stop();
+          clickSound.unload();
+          reloadSound.stop();
+          reloadSound.unload();
+          zombieSound.stop();
+          zombieSound.unload();
+          hellhoundSound.stop();
+          hellhoundSound.unload();
+          commentSound.stop();
+          commentSound.unload();
+          window.removeEventListener('mousemove', onMouseMove);
+        };
+      }, [comments]);
+
+      // Sound effects
+      const bgMusic = new Howl({
+        src: ['https://assets.mixkit.co/music/preview/mixkit-dark-forces-95.mp3'],
+        loop: true,
+        volume: 0.3,
+        autoplay: true,
+        pool: 1
+      });
+      const clickSound = new Howl({
+        src: ['https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'],
+        volume: 0.5,
+        pool: 1
+      });
+      const reloadSound = new Howl({
+        src: ['https://assets.mixkit.co/active_storage/sfx/2589/2589-preview.mp3'],
+        volume: 0.5,
+        pool: 1
+      });
+      const zombieSound = new Howl({
+        src: ['https://assets.mixkit.co/active_storage/sfx/2490/2490-preview.mp3'],
+        volume: 0.4,
+        pool: 1
+      });
+      const hellhoundSound = new Howl({
+        src: ['https://assets.mixkit.co/active_storage/sfx/2493/2493-preview.mp3'],
+        volume: 0.5,
+        pool: 1
+      });
+      const commentSound = new Howl({
+        src: ['https://assets.mixkit.co/active_storage/sfx/2492/2492-preview.mp3'],
+        volume: 0.5,
+        pool: 1
+      });
+
+      const handleLogin = () => {
+        if (!username || !password) {
+          zombieSound.stop();
+          zombieSound.play();
+          alert(t.error);
+          return;
+        }
+        clickSound.stop();
+        clickSound.play();
+        pJSDom[2].pJS.fn.particlesEmpty();
+        pJSDom[2].pJS.fn.particlesCreate(300);
+        gsap.to(".login-container", { duration: 0.3, x: 10, y: 10, ease: "power1.inOut", yoyo: true, repeat: 1 });
+        setTimer(10);
+        setTimeout(() => {
+          alert(t.alert);
+          setTimer(null);
+          pJSDom[2].pJS.fn.particlesEmpty();
+        }, 10000);
+      };
+
+      const handleInputFocus = () => {
+        reloadSound.stop();
+        reloadSound.play();
+      };
+
+      const handleOperatorSelect = (index) => {
+        setSelectedOperator(index);
+        zombieSound.stop();
+        zombieSound.play();
+      };
+
+      const handleCommentSubmit = (e) => {
+        e.preventDefault();
+        if (commentName && commentText) {
+          const newComment = { name: commentName, text: commentText, perk: commentPerk };
+          const updatedComments = [newComment, ...comments];
+          setComments(updatedComments);
+          localStorage.setItem('zombieComments', JSON.stringify(updatedComments));
+          setCommentName('');
+          setCommentText('');
+          commentSound.stop();
+          commentSound.play();
+          pJSDom[2].pJS.fn.particlesEmpty();
+          pJSDom[2].pJS.fn.particlesCreate(300);
+          gsap.from(".comment:first-child", { opacity: 0, scale: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+        } else {
+          alert('لطفا نام و نظر رو وارد کن!');
+        }
+      };
+
+      const toggleComments = () => {
+        setShowComments(!showComments);
+        commentSound.stop();
+        commentSound.play();
+        gsap.from(".mystery-box", { opacity: 0, scale: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+      };
+
+      React.useEffect(() => {
+        if (timer !== null && timer > 0) {
+          const countdown = setTimeout(() => setTimer(timer - 1), 1000);
+          return () => clearTimeout(countdown);
+        }
+      }, [timer]);
+
+      // Random zombie sound every 8-12 seconds
+      React.useEffect(() => {
+        const playRandomZombie = () => {
+          zombieSound.stop();
+          zombieSound.play();
+        };
+        const interval = setInterval(playRandomZombie, Math.random() * 4000 + 8000);
+        return () => clearInterval(interval);
+      }, []);
+
+      return (
+        <div className="login-container">
+          <video autoPlay muted loop className="video-bg">
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-dark-abandoned-warehouse-233.mp4" type="video/mp4" />
+          </video>
+          <div className="logo glitch">ZOMBIES OUTBREAK</div>
+          <div className="mini-map">
+            <svg viewBox="0 0 100 60" fill="none" stroke="#ff0000">
+              <rect x="0" y="0" width="100" height="60" fill="rgba(0,0,0,0.5)" strokeWidth="2"/>
+              <circle cx="20" cy="20" r="3" fill="#ff0000" className="glitch"/>
+              <circle cx="80" cy="40" r="3" fill="#ff4500" className="glitch"/>
+              <circle cx="50" cy="50" r="3" fill="#00ff00" className="glitch"/>
+            </svg>
+          </div>
+          <div className="news-ticker">
+            <p className="text-sm text-red-600">{t.ticker}</p>
+          </div>
+          <div className="perk-icon" style={{top: '15%', left: '10%'}}>🧃</div>
+          <div className="perk-icon" style={{top: '15%', right: '10%'}}>💀</div>
+          <div className="perk-icon" style={{bottom: '25%', left: '15%'}}>🧪</div>
+          <div className="perk-icon" style={{bottom: '25%', right: '15%'}}>🩸</div>
+          <div className="operator-carousel">
+            {operators.map((src, index) => (
+              <img
+                key={index}
+                src={src}
+                alt={`Operator ${index + 1}`}
+                className={`operator ${selectedOperator === index ? 'selected' : ''}`}
+                onClick={() => handleOperatorSelect(index)}
+              />
+            ))}
+          </div>
+          <div className="hud">
+            <p>Points: 500 | Round: {Math.floor(powerupProgress / 20) + 1}</p>
+            <div className="powerup-bar">
+              <div className="powerup-progress" style={{width: `${powerupProgress}%`}}></div>
+            </div>
+          </div>
+          <div className="leaderboard">
+            <h3>Top Zombie Slayers</h3>
+            {sortedLeaderboard.map(([name, points], index) => (
+              <div key={index} className="leaderboard-item">
+                <span>{name}</span>
+                <span>{points} Points</span>
+              </div>
+            ))}
+          </div>
+          <div className="text-center">
+            <h1 className="login-title text-4xl md:text-5xl glow mb-8 typing-text glitch">
+              {t.title}
+            </h1>
+            <div className="flex flex-col items-center space-y-5">
+              <div className="login-input-container relative">
+                <input
+                  type="text"
+                  placeholder={t.username}
+                  className="login-input input-glow"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  onFocus={handleInputFocus}
+                />
+                <span className="input-icon">🧟</span>
+              </div>
+              <div className="login-input-container relative">
+                <input
+                  type="password"
+                  placeholder={t.password}
+                  className="login-input input-glow"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onFocus={handleInputFocus}
+                />
+                <span className="input-icon">💉</span>
+              </div>
+              <button className="login-btn btn-glow" onClick={handleLogin}>
+                {t.button}
+              </button>
+              {timer !== null && timer > 0 && (
+                <p className="text-sm text-red-600">
+                  {t.timer.replace('{time}', timer)}
+                </p>
+              )}
+              <p className="mt-4 text-xs">
+                {t.signup} <a href="#" className="text-red-600 hover:underline">{language === 'fa' ? 'ثبت‌نام' : 'Sign Up'}</a>
+              </p>
+            </div>
+            <div className="language-switch">
+              <button onClick={() => setLanguage('fa')}>🇮🇷 فارسی</button>
+              <button onClick={() => setLanguage('en')}>🇺🇸 English</button>
+            </div>
+            <div className="mystery-box" onClick={toggleComments}></div>
+            {showComments && (
+              <div className="comment-section">
+                <h2 className="text-2xl text-red-600 glow mb-4">نظرات زامبی‌ها</h2>
+                <form onSubmit={handleCommentSubmit}>
+                  <div className="mb-4">
+                    <input
+                      type="text"
+                      value={commentName}
+                      onChange={(e) => setCommentName(e.target.value)}
+                      placeholder="نام زامبی (نام کاربری)"
+                      className="comment-input"
+                    />
+                  </div>
+                  <div className="mb-4">
+                    <textarea
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      placeholder="نظرتو بنویس، زامبی!"
+                      className="comment-input"
+                      rows="4"
+                    ></textarea>
+                  </div>
+                  <div className="mb-4">
+                    <select value={commentPerk} onChange={(e) => setCommentPerk(e.target.value)} className="perk-select">
+                      <option value="jugg">Juggernog 🧃</option>
+                      <option value="speed">Speed Cola 💉</option>
+                      <option value="quick">Quick Revive 💀</option>
+                      <option value="double">Double Tap 🩸</option>
+                    </select>
+                  </div>
+                  <button type="submit" className="comment-btn">ثبت نظر</button>
+                </form>
+                <div className="comment-list">
+                  {comments.map((comment, index) => (
+                    <div key={index} className="comment">
+                      <strong>{comment.name} [{comment.perk}]</strong>: {comment.text}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<LoginPage />);
+  </script>
+</body>
+</html>
